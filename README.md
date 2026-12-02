@@ -1,5 +1,7 @@
 # Exact Residual Pauli Weight, Blockwise Kraft Capacity, and Spanning Triangle Factors for Parity-Tapered Fermion-to-Qubit Mappings
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24735759.svg)](https://doi.org/10.5281/zenodo.24735759)
+
 Haohe Chen · Independent Researcher · Preprint, 2 December 2026
 
 [Read the paper (PDF)](paper/tapered-majorana-kraft-lean4.pdf) · [LaTeX source](paper/main.tex) · [Theorem and verification audit](AUDIT.md)
