@@ -1,0 +1,69 @@
+# Labelled Majorana weights with independently pinned block parities
+
+- **Status**: `OPEN_REFINEMENT`
+- **Domain** — Quantum chemistry, symplectic coding and ternary prefix codes
+- **Date checked** — 2026-12-02, Asia/Shanghai
+
+## Selected result
+
+Partition the \(2n\) labelled generators of an \(n\)-qubit Majorana frame into nonempty even blocks. Prescribe a distinct qubit for each block and require the product of that block, modulo phase, to be \(Z\) on its prescribed qubit alone. Give generator \(i\) a nonnegative integer cap \(\ell_i\) on its support outside **all** prescribed qubits. This support describes its action between parity sectors. The proposed exact feasibility test is
+
+\[
+\exists\text{ frame meeting every cap}\quad\Longleftrightarrow\quad
+K_B(\ell):=\sum_{i\in B}3^{-\ell_i}\le 2\quad\text{for every block }B.
+\]
+
+Equality in every block characterizes the Pareto-minimal attainable profiles. Every feasible budget has a witness on exactly \(n\) qubits whose different blocks use disjoint spectator sites and whose every pair of generators anticommutes at exactly one site. The feasibility quantifier ranges over **all** pairwise anticommuting Pauli frames, including frames with shared spectators. Their binary Gram matrix is \(I+\mathbf1\mathbf1^T\), which squares to the identity in even dimension over \(\mathbb F_2\). [Lean target](Target.lean) · [Definitions](Defs.lean)
+
+The marathon's seven-fermion result already led to a classification of lines with a vanishing subsum. Its rank-four result already led to an arbitrary-rank recurrence contingent on the eleven-fermion case. The Hückel result identified the first ladder counterexample, and the Robinson result classified quadratic SOS multipliers. I selected the Majorana track because a single criterion would decide every labelled budget, including budgets with identical total and maximum weight. The verified Majorana result gives the minimum **sum** for one and two parity blocks. [Marathon report](../../runs/MARATHON_REPORT.md) · [Seven-fermion follow-up](../DeepDiveExpansion/Target.lean) · [Rank follow-up](../DeepDiveExpansionFollowup1/Target.lean) · [Majorana predecessor](../TaperedMajoranaWeight/Target.lean)
+
+For example, on three modes with one parity pin, \((0,1,1,2,2,2)\) and \((0,0,2,2,2,2)\) both sum to eight and have maximum two. Their masses are \(2\) and \(22/9\). The first has an explicit six-word witness. An unrestricted Pauli solver excludes the second. With multiple blocks, spare capacity in one block cannot pay for excess in another. [Lean examples](SanityCheck.lean) · [Exact solver](explore.py)
+
+## Closest prior art
+
+| Source | Established result and relation to this target |
+| --- | --- |
+| Jiang, Kalev, Mruczkiewicz and Neven | Theorem 1 derives the unrestricted average Majorana-weight bound from an exponential weight inequality. Their ternary trees turn path lengths into Pauli weights. This supplies the unpinned counting principle and tree construction. [Paper](https://arxiv.org/pdf/1910.10746#page=3) |
+| Sarkar and van den Berg | Theorem 4.2 partitions a maximal anticommuting Pauli family by the local letter at a chosen site and describes commutation of its remaining strings. This is the local algebra underlying the upper bound on each block's mass. [Paper](https://arxiv.org/pdf/1909.08123) |
+| Bravyi, Gambetta, Mezzacapo and Temme | They use conserved symmetries to taper qubits in simulations. Our caps concern individual parity-changing generators on the remaining sites. [Paper](https://arxiv.org/abs/1701.08213) |
+| Miller et al., Li et al. and Liu et al. | The Bonsai construction studies ternary-tree mappings and one-site anticommutation, including examples outside the tree class. Li et al. use Huffman trees for a Hamiltonian-coefficient-weighted objective. HATT adapts trees to a specified Hamiltonian. Here the quantifiers prescribe all individual caps and parity products simultaneously. [Bonsai, including Appendix A](https://arxiv.org/pdf/2212.09731) · [Huffman-based transformation](https://doi.org/10.1088/0256-307X/42/10/100001) · [HATT](https://arxiv.org/abs/2409.02010) |
+| Kraft, Elsholtz–Heuberger–Prodinger, and Heuberger–Krenn–Wagner | Kraft's converse for prefix codes is classical. Compact codes correspond to sums of reciprocal powers. The last paper's Section 2 even treats canonical forests with a prescribed number of roots. At two roots and arity three this gives the sorted depth profiles in our fingerprint. The proposed refinement identifies these profiles with the physical Pareto frontier under exact parity products. [Kraft's thesis](https://dspace.mit.edu/entities/publication/77df9efd-cec6-4ae8-8b45-2a3a5e93d2ba) · [Compact codes](https://arxiv.org/pdf/1108.5964) · [Canonical forests, Theorem II](https://arxiv.org/pdf/1503.08791#page=6) |
+
+## Search record
+
+All four probe modes below used `uv run python scripts/novelty_probe.py` at the workspace root. Search terms covered *Majorana frame*, *anticommuting Pauli strings*, *symplectic encoding*, *spin/species parity*, *Klein factors*, *parity tapering*, *one nontrivial overlap*, *prescribed weight distribution*, *Kraft converse*, *compact ternary forest* and *Huffman code*.
+
+- **arXiv.** `arxiv "ternary trees" Majorana` found three papers including Jiang et al. `arxiv "anticommuting Paulis"` recovered Sarkar–van den Berg. `arxiv "Pauli weight" "fermion-to-qubit"` recovered HATT, Bonsai and Clifford-circuit optimization. `arxiv "tapering off qubits"` and `arxiv "compact trees" Huffman` recovered the respective primary works. `arxiv Kraft anticommuting`, `arxiv "Pauli weight" parity Majorana` and `arxiv "anticommuting Pauli" ternary` each returned zero. `arxiv "fermion-to-qubit" "parity sectors"` returned four records, including work on observable subalgebras. [Observable subalgebras](https://arxiv.org/abs/2502.20591)
+- **Zenodo.** `zenodo "spin parity" "Pauli weight"`, `zenodo Majorana "prefix code"`, `zenodo Majorana "Kraft inequality"`, `zenodo "ternary tree" "parity tapering"`, `zenodo "ternary tree" Majorana` and `zenodo TaperedMajoranaWeight` each returned zero. The broad `zenodo fermion-to-qubit tapering --max 4` returned 7,264 metadata matches. Its leading relevant record was Azariah's computational guide to encodings and symmetry tapering. [Zenodo record](https://zenodo.org/records/20148795)
+- **Web, Scholar and MathOverflow.** Web searches combined `Majorana Pauli strings Kraft McMillan weighted ternary forest parity`, `fermion species parity mapping ternary tree weight distribution`, `one nontrivial overlap` and `compact Huffman codes forests unit fractions`. I inspected the primary papers above. Google Scholar redirected the query `"Majorana" "Pauli weight" "Kraft" parity` without returning a result list. The MathOverflow API returned zero items for `Majorana Pauli weight`. [MathOverflow query](https://api.stackexchange.com/2.3/search/advanced?site=mathoverflow&q=Majorana%20Pauli%20weight)
+- **Mathlib.** At revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, `mathlib '(?i)(majorana|spin.?parit(y|ies)|fermion.to.qubit|pauli.?weight|Klein.?factor)'` returned zero lines. `mathlib '(?i)(kraft.?mcmillan|kraft.{0,6}inequal|prefix.?code|huffman)'` returned 13 lines in the prefix-free and uniquely decodable coding files. [Mathlib Kraft inequality](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/InformationTheory/Coding/Kraft.lean)
+- **Problem libraries.** Searched all 2,218 Lean files of DeepMind Formal Conjectures and all 1,710 of PhysLean/Physlib for Majorana, Pauli weight/string/anticommutator, tapering, fermion-to-qubit, spin parity, ternary tree/forest, Kraft–McMillan and Huffman. The former returned zero lines. Physlib returned 19, including neutrino phases, spin parity in field theory and single-site Pauli anticommutators. The same search found zero lines in the Erdős catalog metadata. The live Erdős Problems searches for `Majorana` and `fermion-to-qubit` both returned no results. [Formal Conjectures snapshot](https://github.com/google-deepmind/formal-conjectures/tree/b95b16ced8e2afdb809f0f4ce26f54d78ed680e5) · [Physlib snapshot](https://github.com/leanprover-community/physlib/tree/74dc1613b0d09d41deea6675c12799c51872b503) · [Erdős catalog](https://github.com/teorth/erdosproblems/blob/602f474596d89c7b6cf731f7ad9b5e893871d406/data/problems.yaml) · [Live search](https://www.erdosproblems.com/search/Majorana)
+
+## Exact checks and OEIS
+
+Run `uv run python lean/DeepDiveExpansion/explore.py --followup2`. The script uses integer counts and binary symplectic equations.
+
+- Direct Z3 constraints encode just the row anticommutators, the exact block products and the labelled caps. Across all splits through three modes up to block order, and the \(2+2\) and \(1+1+2\) splits at four modes, Z3 found 120 feasible and 201 infeasible cases. These exhaust cap multisets per block from zero to the number of spectators. Every verdict agreed with the capacity test, and each returned model was checked letter by letter.
+- Independently, forward leaf splitting enumerated all sorted two-root forest profiles. Their coordinatewise upper bounds, the numerical inequality and a bottom-up three-leaf merge agreed on all 46,148 sorted budget vectors with \(1\le n\le7\) and caps in \([0,n-1]\). A further 120 shuffled constructions tested up to five blocks with equality and slack. A spectator CNOT produced a valid competing frame with shared spectator support and three local anticommutations on one pair.
+
+The OEIS fingerprint counts Pareto profiles of **one** block of \(n=1,\ldots,7\) modes. Sorting forgets the labels. The labelled count sums \((2n)!/\prod_d m_d!\) over profiles with \(m_d\) leaves at depth \(d\). The raw, shifted and difference rows were each sent to the `oeis` probe.
+
+| Input | Sorted profiles | Labelled profiles |
+| --- | --- | --- |
+| Counts | `1,1,2,3,6,11,21` | `1,4,61,1792,85900,6051364,588504007` |
+| Counts minus one | `0,0,1,2,5,10,20` | `0,3,60,1791,85899,6051363,588504006` |
+| First differences | `0,1,1,3,5,10` | `3,57,1731,84108,5965464,582452643` |
+
+The short sorted query included A008930, whose next term is 41, and A298118, which continues \(40,80\). Forest enumeration gives \(40,77\). The shifted hits included A001629 and the difference hits included A010049. All three labelled queries and the twelve-term sorted query produced JSON `null`, which the probe failed to parse. Repeating each against the official text endpoint returned HTTP 200 and “No results.” The canonical-forest literature independently identifies the underlying counting problem. [A008930](https://oeis.org/A008930) · [A298118](https://oeis.org/A298118) · [A001629](https://oeis.org/A001629) · [A010049](https://oeis.org/A010049) · [Twelve-term sorted query](https://oeis.org/search?fmt=text&q=1,1,2,3,6,11,21,40,77,147,282,541) · [Labelled query](https://oeis.org/search?fmt=text&q=1,4,61,1792,85900,6051364,588504007)
+
+## Mathematical derivation for Phase B
+
+1. **Necessity.** Pair a row symplectically with each block product. Its own block contributes an odd number of anticommutations and each other block an even number. Thus the own-pivot letter is \(X\) or \(Y\), and all foreign-pivot letters are \(I\) or \(Z\). Within either own-letter class two rows must anticommute on the spectators. On \(s=n-k\) spectators a row of residual weight \(w\) agrees with \(3^{s-w}\) product-axis assignments. The assignments are disjoint within each class. Dividing by \(3^s\) and adding the two class bounds gives \(K_B(w)\le2\). Increasing a cap can only decrease its mass.
+2. **Tightening.** In a block of \(2m\) rows, take \(H=\max_i\ell_i\). The slack \(2\cdot3^H-\sum_i3^{H-\ell_i}\) is an even integer. If it is positive, \(H>0\), and shortening one maximum cap by one spends exactly two units. Repeating decreases the sum of caps until the mass is two.
+3. **Realization.** At mass two and positive maximum depth \(D\), reduction modulo three after multiplying by \(3^D\) shows that the number of deepest leaves is a positive multiple of three. Coalesce three into a parent at depth \(D-1\). This preserves mass and ends at two depth-zero roots. Reversing the merges gives a full ternary forest with \(m-1\) internal nodes and the prescribed labels. Give every internal node its own spectator. The total required over all blocks is \(\sum_B(m_B-1)=n-k\).
+4. **Pauli words and parities.** Put \(X,Y\) on a block's two roots at its pivot. Put \(Z\) on each earlier block's pivot for every row of the later block. At each branch append \(X,Y,Z\) on the fresh spectator. Splitting copies the parent three times and the three appended letters have zero binary sum, so every block product stays exactly its pinned \(Z\). Two leaves in the same tree clash only where their paths diverge. Leaves in different trees of a block clash only at their own pivot. Leaves in different blocks clash only on the earlier block's pivot.
+5. **Minimality.** A strict reduction of any row of a saturated block increases its mass beyond two if all other caps are held or reduced. A block with slack admits a strict reduction by step 2 and the reduced budget has a frame by steps 3–4. This proves the proposed equality criterion for actual attainable profiles. The empty layout has the empty frame.
+
+## Novelty verdict
+
+The searches located the classical coding criterion, the two-root forest enumeration, the Pauli weight inequality and ternary-tree encodings. I found no statement identifying the entire labelled residual feasibility region of arbitrary Pauli frames with these blockwise inequalities under prescribed independent one-site parities, including the simultaneous witness and Pareto characterization. This supports `OPEN_REFINEMENT` for that scoped identification. The general Lean proof is reserved for Phase B.

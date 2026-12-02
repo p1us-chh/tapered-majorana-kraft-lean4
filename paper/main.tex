@@ -1,0 +1,390 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=26mm,right=26mm,top=24mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage{enumitem,listings,xcolor,tikz}
+\usepackage{hyperref}
+\definecolor{inkblue}{HTML}{234C61}
+\definecolor{edgegray}{HTML}{646C70}
+\hypersetup{colorlinks=true,linkcolor=inkblue,citecolor=inkblue,urlcolor=inkblue,
+  pdftitle={Exact Residual Pauli Weight, Blockwise Kraft Capacity, and Spanning Triangle Factors for Parity-Tapered Fermion-to-Qubit Mappings},
+  pdfauthor={Haohe Chen},pdfsubject={Finite symplectic Pauli frames with prescribed parity products},
+  pdfkeywords={fermion-to-qubit mapping, parity tapering, Pauli weight, Kraft inequality, triangle factor},
+  pdfdisplaydoctitle=true}
+\urlstyle{same}
+\newtheorem{theorem}{Theorem}
+\newlist{clauses}{enumerate}{1}
+\setlist[clauses]{label=\textup{(\alph*)},leftmargin=2em,itemsep=.32em,topsep=.35em,parsep=0pt}
+\newcommand{\N}{\mathbb N}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\blk}{\beta}
+\newcommand{\piv}{p}
+\newcommand{\frameclass}{\mathcal F}
+\newcommand{\pa}[1]{\mathsf{#1}}
+\newcommand{\br}[2]{\langle #1,#2\rangle}
+\newcommand{\code}[1]{\texttt{#1}}
+\lstdefinestyle{target}{basicstyle=\ttfamily\footnotesize,columns=fullflexible,
+  keepspaces=true,showstringspaces=false,breaklines=true,breakatwhitespace=true,
+  aboveskip=2pt,belowskip=2pt,xleftmargin=0.8em,
+  literate={∀}{{$\forall$}}1 {∃}{{$\exists$}}1 {ℕ}{{$\mathbb N$}}1
+    {∧}{{$\wedge$}}1 {≤}{{$\leq$}}1 {≠}{{$\neq$}}1 {→}{{$\to$}}1
+    {↔}{{$\leftrightarrow$}}1 {∑}{{$\textstyle\sum$}}1 {∣}{{$\mid$}}1 {⊓}{{$\sqcap$}}1}
+\newcommand{\targethead}[2]{\par\addvspace{.5\baselineskip}\noindent
+  {\small\bfseries Theorem~\ref{#1}. #2}\par\nopagebreak[4]}
+\raggedbottom
+\setlength{\emergencystretch}{1.2em}
+\title{\Large\bfseries Exact Residual Pauli Weight, Blockwise Kraft Capacity,\\
+  and Spanning Triangle Factors for Parity-Tapered\\ Fermion-to-Qubit Mappings}
+\author{Haohe Chen\\[-1pt]\small Independent Researcher}
+\date{2 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-.8\baselineskip}
+\begin{abstract}
+Fix the parity of each of several disjoint even blocks of Majorana generators on a prescribed qubit. Which Pauli supports can survive on the remaining qubits? For one block of \(n\) modes, the minimum total residual weight is \(R(n)=2nh+3(n-3^h)\), where \(h=\lfloor\log_3 n\rfloor\). A two-root ternary forest attains it. Exchanging a generator for parity strictly decreases the full weight when \(n\ge2\). For two positive spin blocks the residual minima add. More generally, labelled integer caps \(\ell_i\) admit a common encoding exactly when \(\sum_{i\in B}3^{-\ell_i}\le2\) in every block \(B\). Equality throughout describes the Pareto frontier. For bilinears acting within a fixed sector, we characterize all graphs of simultaneous one-qubit requests and determine the maximum number of localized pairs. When every block size is divisible by six, localizing at least as many requested pairs as there are Majoranas is equivalent to a spanning triangle factor. The lower bounds and obstructions range over all pinned Pauli frames on the original register. The accompanying Lean~4.36 formalization verifies all three theorems.
+\end{abstract}
+
+\section{Introduction and main results}\label{sec:main}
+
+In a spin-conserving electronic Hamiltonian, the up- and down-spin populations have separately conserved parities. An encoding that places each parity on one qubit can remove those qubits when simulating a fixed sector \cite{bravyi}. What remains of a Pauli string depends on the observable. A single Majorana carries a state between parity sectors. Its letters on the surviving qubits describe that inter-sector map up to phase. A product of two Majoranas in the same block preserves every parity, so its surviving letters act within the sector. This distinction leads to two optimization problems, one for the lengths of individual strings and one for the simultaneous localization of their products.
+
+Write \(v_1,\ldots,v_{2n}\) for the phase-free Pauli words assigned to the labelled Majoranas. They form a \emph{frame} if every two distinct words anticommute on the full \(n\)-qubit register. A pin at \(p\) prescribes the block product \(Z_p\). For a set \(P\) of pins, \(W_P(v)\) is the sum of the support sizes outside \(P\), and \(W(v)\) is the full sum. All minima below include attainment. For \(m\ge1\) define
+\begin{equation}\label{eq:forest}
+ h_m=\lfloor\log_3 m\rfloor,\qquad R(m)=2m h_m+3(m-3^{h_m}).
+\end{equation}
+
+\begin{theorem}[Exact residual cost]\label{th:cost}
+\leavevmode
+\begin{clauses}
+\item For every \(n\in\N\) and site \(p\) of the \(n\)-qubit register, the minimum of \(W_{\{p\}}(v)\) over frames with total product \(Z_p\) is \(R(n)\).
+\item Every such frame satisfies \(W(v)=2n+W_{\{p\}}(v)\). If \(n\ge2\), there is a label \(i\) for which replacing \(v_i\) by \(Z_p\) gives a frame \(v'\) with \(W(v')<W(v)\).
+\item Let \(u,d\) be positive integers and \(p,q\) distinct sites of the \(u+d\) qubits. Among frames in which the first \(2u\) rows have product \(Z_p\) and the other \(2d\) rows have product \(Z_q\), the minimum of \(W_{\{p,q\}}(v)\) is \(R(u)+R(d)\).
+\end{clauses}
+\end{theorem}
+
+The pin in parts (a) and (b) entails \(n\ge1\). The comparison frame in part (b) belongs to the unrestricted class. In part (c), both blocks may use the same surviving qubits. Allocating different spectators to the two blocks suffices for attainment.
+
+For the general layout \(L\), partition all \(2n\) labels into \(k\) nonempty even blocks \(B_b\), and prescribe distinct sites \(p_b\). Write \(P=\{p_b\}\) and let \(\frameclass_L\) consist of frames with block products \(Z_{p_b}\). The residual length of row \(i\) is \(w_i(v)=|\supp(v_i)\setminus P|\). A budget \(\ell\in\N^{2n}\) is feasible if some \(v\in\frameclass_L\) has \(w_i(v)\le\ell_i\) for all \(i\). It is Pareto-minimal if it is feasible and every frame meeting it attains every cap. Define its block mass by
+\begin{equation}\label{eq:mass}
+ K_b(\ell)=\sum_{i\in B_b}(1/3)^{\ell_i}\ \in\Q .
+\end{equation}
+
+\begin{theorem}[Blockwise Kraft capacity]\label{th:kraft}
+For all \(n,k\in\N\), every valid layout \(L\) as above, and every labelled budget \(\ell\), the following hold.
+\begin{clauses}
+\item The budget is feasible if and only if \(K_b(\ell)\le2\) for every \(b\).
+\item If the budget is feasible, one frame meeting it has disjoint residual supports for every two rows in different blocks and exactly one local anticommutation for every two distinct rows of the full register.
+\item The budget is Pareto-minimal if and only if \(K_b(\ell)=2\) for every \(b\).
+\end{clauses}
+\end{theorem}
+
+For a pinned frame \(v\), let \(H_L(v)\) join distinct labels \(i,j\) in the same block when \(v_iv_j\) has weight exactly one after deleting \(P\). An undirected simple graph \(G\) on the labels gives a set of requests. All are localizable together when \(G\subseteq H_L(v)\) for a single pinned frame. Define, for positive even \(N\),
+\begin{equation}\label{eq:blockmax}
+ M(N)=
+ \begin{cases}
+ 0,&N=2,\\
+ 6,&N=4,\\
+ 3\lfloor N/3\rfloor+\lfloor (N\bmod 3)/2\rfloor,&N\ge6.
+ \end{cases}
+\end{equation}
+
+\begin{theorem}[Simultaneous bilinear localization]\label{th:graph}
+For all \(n,k\in\N\) and every valid layout \(L\), the following hold.
+\begin{clauses}
+\item A request graph \(G\) is localizable if and only if each edge stays in its block and each block passes the following test. A two-label block has no incident request. A four-label block allows every request. In a block of size at least six every connected component has at most three vertices and some vertex has degree different from one.
+\item The greatest value of \(|E(H_L(v))|\) over \(v\in\frameclass_L\) is \(\sum_b M(|B_b|)\).
+\item Suppose \(6\mid |B_b|\) for every \(b\), and \(G\) preserves blocks. Then
+\[
+ \exists\,v\in\frameclass_L:\ |E(G\cap H_L(v))|\ge2n
+ \quad\Longleftrightarrow\quad
+ G\text{ has a spanning triangle factor}.
+\]
+A triangle factor partitions all \(2n\) labels into vertex-disjoint three-cliques of \(G\).
+\end{clauses}
+\end{theorem}
+
+The small-block exceptions matter. A four-label block can contribute six labelled pairs on a single spectator because complementary pairs have the same sector action. With six labels, two disjoint triangles also contribute six pairs. Yet a request for just three disjoint pairs covering those six labels is impossible. Both the obstruction and the witnesses follow from multiplication of the original Pauli words.
+
+\paragraph{Relation to earlier work.}
+Jiang et al.\ construct ternary-tree Majorana mappings and prove an unrestricted average-weight lower bound using an exponential weight inequality \cite{jiang}. Sarkar and van den Berg analyze the classes obtained by fixing one Pauli letter in a maximal anticommuting family \cite[Thm.~4.2]{sarkar}. The Bonsai construction uses tree structure to control support and exploit cancellations in products \cite{miller}. Kraft's coding criterion and the correspondence between unit fractions and canonical forests with prescribed root count give the underlying depth arithmetic \cite{kraft,forests}. Here each block must also realize its specified parity product in a common Pauli frame. For bilinears, the tetron and hexon constructions and the line-graph commutation rule supply the small examples and local algebra \cite{litinski,chapman}. The three prior-art records in the artifact identify these precedents and document the search for the parity-constrained statements.
+
+\paragraph{Proof discovery.}
+The proofs were developed with Python searches, Z3 checks and AI assistance. Lean~4.36 independently checked the proof terms for the three quantified statements. Section~\ref{sec:lean} records the kernel dependencies and the finite simulations used during discovery.
+
+\section{Formal definitions and notation}\label{sec:defs}
+
+Use \([r]=\{1,\ldots,r\}\), with \([0]=\varnothing\). The formal sources index \(\mathrm{Fin}\,r\) from zero. A phase-free Pauli word is a pair \(a=(x,z)\in\F_2^n\times\F_2^n\). At one site, \(00,10,11,01\) represent \(I,X,Y,Z\). Product is vector addition, identity is zero, and two words anticommute precisely when
+\[
+ \br{a}{a'}=x\mathbin{\cdot}z'+z\mathbin{\cdot}x'=1 \quad\text{in }\F_2.
+\]
+The support consists of the sites with nonzero local pair. The off-diagonal pairings of a frame are one, so its Gram matrix is \(I+\mathbf1\mathbf1^\top\). Its square is \(I\) in dimension \(2n\). Thus the rows are a basis and each phase-free word has a unique expansion in them.
+
+A layout consists of a function \(\blk:[2n]\to[k]\) and an injection \(\piv:[k]\hookrightarrow[n]\). Write \(B_b=\blk^{-1}(b)\), \(m_b=|B_b|/2\), and \(P=\piv([k])\). Validity means \(m_b\) is a positive integer for each \(b\). With no labels and no blocks, the empty frame satisfies the empty conditions. In a pinned frame,
+\[
+ \sum_{i\in B_b}v_i=Z_{p_b}\quad(b\in[k]),\qquad
+ W_P(v)=\sum_{i=1}^{2n}w_i(v).
+\]
+A local choice of axes brings any specified one-site parity to \(Z\) while preserving all support sizes. A change of basis involving several qubits can alter those sizes. The prescribed pins fix the coordinates at which weight is measured.
+
+Write \(a|_{\bar P}\) for restriction to the \(s=n-k\) spectator sites. For a same-block pair \(i\ne j\), its residual word is
+\[
+ D_{ij}=(v_i+v_j)|_{\bar P},\qquad d_{ij}=\wt(D_{ij}).
+\]
+The full product commutes with all block parities, so its letters on \(P\) are \(I\) or \(Z\). In a joint parity eigenspace these letters contribute a scalar. Distinct original pairs are counted separately even if they induce the same phase-free word in that eigenspace. The definition of \(H_L(v)\) includes the same-block condition because a cross-block product flips two prescribed parities.
+
+\section{Proof architecture and key constructions}\label{sec:proofs}
+
+\subsection{Two pivot letters give capacity two}
+
+Fix a valid layout and a pinned frame. Pair row \(i\) with the product of block \(b\). Counting off-diagonal anticommutations gives the identity
+\begin{equation}\label{eq:pivot}
+ x_i(p_b)=\br{v_i}{Z_{p_b}}
+ =\sum_{j\in B_b}\br{v_i}{v_j}
+ =|B_b|-\mathbf1_{\{i\in B_b\}}
+ =\mathbf1_{\{i\in B_b\}}\pmod 2.
+\end{equation}
+Thus a row carries \(X\) or \(Y\) at its own pivot, and \(I\) or \(Z\) at every other pivot. Split a block into its two own-letter classes. Within one class every pair commutes at all pins, so two distinct rows still anticommute on the spectators.
+
+Choose one of the three axes \(X,Y,Z\) at each spectator. A word of residual weight \(w\) agrees, at all its nonidentity sites, with precisely \(3^{s-w}\) of the \(3^s\) settings. Two words agreeing with the same setting commute site by site. Within either class the accepted settings are therefore disjoint. Dividing the two counts by \(3^s\) and adding gives
+\begin{equation}\label{eq:capacity}
+ \sum_{i\in B_b}3^{-w_i(v)}\le 2 .
+\end{equation}
+This argument uses the global spectator set even when different blocks share support. Since increasing a cap decreases its mass, \eqref{eq:capacity} proves the necessary direction of Theorem~\ref{th:kraft}(a).
+
+\subsection{Minimum total weight and the exchange}
+
+For integer depths \(\ell\ge0\), the affine bound through the consecutive depths \(h,h+1\) reads
+\begin{equation}\label{eq:affine}
+ 3^{h-\ell}\ge 1-\tfrac23(\ell-h).
+\end{equation}
+For \(\ell\le h\) this follows from \(3^r\ge1+2r/3\) at \(r=h-\ell\). At \(\ell=h+1\) there is equality, and at \(\ell\ge h+2\) the right side is negative. With \(2m\) rows and \(h=h_m\), summing \eqref{eq:affine} and using \eqref{eq:capacity} yields
+\[
+ 2\cdot3^h\ \ge\ \sum_{i\in B_b}3^{h-w_i(v)}
+ \ \ge\ 2m-\tfrac23\left(\sum_{i\in B_b}w_i(v)-2mh\right).
+\]
+Rearranging gives the integer bound \(\sum_{i\in B_b}w_i(v)\ge R(m)\).
+
+For the attaining frame, start with two roots \(X_p,Y_p\). A leaf with word \(A\) can split on a fresh spectator \(q\) into
+\begin{equation}\label{eq:branch}
+                 A X_q,\qquad A Y_q,\qquad A Z_q .
+\end{equation}
+All other leaves carry \(I_q\). The children anticommute pairwise at \(q\) and inherit the parent's anticommutation with every other row. Their product is \(A\) modulo phase, since \(X+Y+Z=0\) at \(q\) and three copies of \(A\) sum to \(A\). Thus each split preserves the exact pinned product, adds two leaves, and uses one spectator. The residual weight of a leaf is its depth.
+
+Fill both roots to depth \(h\), giving \(2\cdot3^h\) leaves. Split \(t=m-3^h\) of them once more. There are \(2\cdot3^h-t\) leaves at depth \(h\) and \(3t\) at depth \(h+1\). Their total depth is \(2mh+3t\). The forest uses \(m-1\) spectators, as each split increases the number of leaves by two. This proves Theorem~\ref{th:cost}(a).
+
+Equation~\eqref{eq:pivot} charges exactly one full-register letter at the sole pivot for each row. This gives \(W=2n+W_{\{p\}}\). For \(n\ge2\), \(R(n)>0\), so some row also acts on a spectator. The parity \(Z_p\) anticommutes with every row by \eqref{eq:pivot}. Substituting it for that row preserves all off-diagonal pairings and replaces a word of weight at least two by one of weight one. For \(n=1\) the roots themselves attain full cost two. This proves part~(b).
+
+For two blocks, apply the lower bound separately to their actual residual lengths. To attain the sum, use disjoint sets of \(u-1\) and \(d-1\) spectators, and place \(Z\) at the first block's pivot in every row of the second. Cross-block rows then clash at that pivot. The even number of these \(Z\)'s cancels in the second block product. No residual length changes, proving part~(c).
+
+\subsection{From labelled caps to a common frame}
+
+The converse to \eqref{eq:capacity} must preserve every label and fit the forest into the available sites. Consider one block of \(2m>2\) labels with \(K_b(\ell)\le2\). Sort its caps, keeping their labels. Remove the three largest temporarily, and let \(d\) be the smallest of these three. For the other \(2m-3\) labels put
+\[
+ U=\sum_{\text{other }i}3^{d-\ell_i}.
+\]
+The sum is an odd integer. Scaling the capacity by \(3^d\) shows \(U+1<2\cdot3^d\), since the other two removed labels make strictly positive contributions. The integer \(2\cdot3^d-U\) is odd and exceeds one, hence is at least three. In particular \(d>0\). A single parent with cap \(d-1\) costs exactly three of the available units. Inserting it leaves an even collection with mass at most two.
+
+Repeat until two labels remain. Place them at depth zero, then reverse all contractions by \eqref{eq:branch}. If a parent's actual depth is at most \(d-1\), each child has depth at most \(d\), which meets its individual cap. Every split replaces mass \(3^{-a}\) at the actual parent depth \(a\) by \(3\cdot3^{-(a+1)}\). Consequently the realized depths in this block have mass exactly two, including when the original caps had slack.
+
+Block \(b\) requires \(m_b-1\) spectators. Since \(\sum_b(m_b-1)=n-k\), these sets can be chosen disjointly on the given register. Order the blocks and put a \(Z\) on each earlier pivot in every row of a later block. As in the spin construction these letters cancel in the block products. Two leaves of the same tree clash only at their first different branch. Two leaves of different roots of one block clash only at its pivot. Two leaves from different blocks clash only at the earlier pivot. This constructs the single frame in Theorem~\ref{th:kraft}(b) and proves sufficiency in part~(a).
+
+If \(K_b(\ell)=2\) throughout, a strict shortening of any row in a frame meeting \(\ell\) would raise that block's mass above two. Thus every such frame attains every cap. Conversely, for a feasible Pareto-minimal budget the constructed frame attains every cap, and its actual mass is two in each block. This proves part~(c).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+  leaf/.style={draw=inkblue,circle,inner sep=0pt,minimum size=15pt,fill=white},
+  twig/.style={draw=edgegray,line width=.65pt},
+  req/.style={draw=inkblue,line width=.85pt}]
+  \foreach \x/\r/\a/\b/\c in {0/X/1/2/3,3/Y/4/5/6}{
+    \node at (\x,1.67) {\(\r_p\)};
+    \foreach \offset/\name/\letter in {-1.0/\a/X,0/\b/Y,1.0/\c/Z}{
+      \draw[twig] (\x,1.48) -- (\x+\offset,0.32)
+        node[midway,fill=white,inner sep=1.2pt,font=\scriptsize] {\(\letter\)};
+      \node[leaf] at (\x+\offset,0.28) {\name};
+    }
+  }
+  \node[font=\footnotesize] at (0,-.28) {spectator \(q\)};
+  \node[font=\footnotesize] at (3,-.28) {spectator \(r\)};
+  \draw[edgegray!45] (4.85,-.2)--(4.85,1.82);
+  \foreach \x/\a/\b/\c in {6.15/1/2/3,8.25/4/5/6}{
+    \draw[req] (\x,1.51)--(\x-.7,.34)--(\x+.7,.34)--cycle;
+    \node[leaf] at (\x,1.51) {\a};
+    \node[leaf] at (\x-.7,.34) {\b};
+    \node[leaf] at (\x+.7,.34) {\c};
+  }
+  \node[font=\footnotesize] at (7.2,-.28) {one-site bilinears};
+\end{tikzpicture}
+\caption{One frame gives two witnesses on three modes. Splitting the \(X_p\) root on \(q\) and the \(Y_p\) root on \(r\) attains \(R(3)=6\). Within each triple the common pivot letter cancels. Across triples the two spectator letters survive. The six local pairs form exactly the two triangles shown.}\label{fig:hexon}
+\end{figure}
+
+The balanced forest in Figure~\ref{fig:hexon} minimizes the sum. A different Pareto profile on the same register is \((0,1,1,2,2,2)\). In site order \(p,q,r\), an explicit witness is
+\[
+ \pa{XII},\quad \pa{YXI},\quad \pa{YYI},\quad
+ \pa{YZX},\quad \pa{YZY},\quad \pa{YZZ}.
+\]
+Its block mass is \(1+2/3+3/9=2\). The budget \((0,0,2,2,2,2)\) has the same total of eight and the same maximum of two, but its mass \(2+4/9\) exceeds capacity. Even for one block the labels' individual caps contain information that the total and maximum lose.
+
+\subsection{The obstructions to simultaneous bilinear localization}
+
+For two same-block pairs \(e=\{i,j\}\) and \(f=\{a,b\}\), the residual products satisfy
+\begin{equation}\label{eq:line}
+ \br{D_{ij}}{D_{ab}}=|e\cap f|\pmod 2 .
+\end{equation}
+Indeed the four full-register pairings count all unequal row indices. Deleting the pivots preserves their sum because each product has only \(I,Z\) there. This is the line-graph commutation rule for the pair observables \cite{chapman}.
+
+If two incident edges are local, their residual one-site words must be different nonidentity letters on the same site to anticommute. Their sum is the third nonidentity letter on that site and is the product for the third edge of the triangle. Iterating along a path shows that every nontrivial component of the full local graph is a clique, with all its pair words on the same spectator.
+
+Within a block of size \(N\ge6\), distinct pairs also have distinct residual words. If two agreed, the product over their symmetric difference would vanish on the spectators. It preserves every parity, so it would be a product of pinned \(Z\)'s. The frame basis makes the label representation unique. Such a product uses a union of whole blocks, whereas the nonempty symmetric difference lies in one block and has at most four labels. Consequently four labels in a local clique would require six different nonidentity letters on one site, where only three exist. Every component of a localizable request graph in this block therefore has at most three vertices.
+
+A spanning perfect matching in such a block gives a second obstruction. Its disjoint pairs commute by \eqref{eq:line}. If all were local, distinctness of their residual words would place them on different sites, since commuting nonidentity letters on a single site coincide. Their product would then have nonempty residual support. Yet it is the full block product \(Z_{p_b}\), which has empty residual support. In a two-label block the only bilinear is already the entire block product and has weight zero.
+
+\subsection{Realizing the components and counting edges}
+
+For four labels one spectator \(q\) suffices for every request. Use
+\[
+ X_pX_q,\qquad X_pY_q,\qquad X_pZ_q,\qquad Y_p .
+\]
+The block product is \(Z_p\), and all six pairs reduce to a nonidentity letter on \(q\). For two labels the roots \(X_p,Y_p\) meet the empty request.
+
+In a larger block satisfying Theorem~\ref{th:graph}(a), mark the vertex sets of the components of sizes two and three as parts. A three-vertex path can be completed to a triangle because additional local pairs are allowed. There is either a marked triple or a free vertex, since a partition entirely into marked pairs would be a spanning perfect matching. Contract a whole marked triple if one exists. Otherwise contract a marked pair together with a free vertex, or three free vertices if all are free. Each contraction replaces three labels by a free representative and preserves every untouched part. Continue to two free roots. Reversing a contraction by \eqref{eq:branch} makes every pair inside the expanded triple differ on precisely its new spectator. The untouched requests persist. Distinct blocks assemble by the earlier-pivot \(Z\) prescription. This realizes all requested edges in a common frame on exactly \(n\) sites and completes the proof of part~(a).
+
+For a large block let \(t,a,b\) count the components on three, two and one vertices in its local graph. There are at most \(3t+a\) edges and \(N=3t+2a+b\). Thus the edge count is at most \(N\), and at most \(N-1\) when \(3\nmid N\). Pack \(\lfloor N/3\rfloor\) triangles and pair the last two vertices if two remain. This request satisfies the criterion and has \(M(N)\) edges. The two- and four-label witnesses attain their exceptional maxima. The block constructions fit simultaneously and there are no cross-block edges in \(H_L(v)\). This proves part~(b).
+
+Under the divisibility assumption in part~(c), every nonempty block has at least six labels. The same component bound applies to \(G\cap H_L(v)\). Reaching \(2n\) edges on \(2n\) vertices forces all components to be triples and all three edges to be present in each. They give a triangle factor in \(G\). In the other direction take just the edges of a triangle factor. Each triple lies in one block because \(G\) preserves blocks. These triples pass part~(a), so one frame realizes their \(2n\) edges. This proves Theorem~\ref{th:graph}.
+
+\section{Lean 4 formalization and verification audit}\label{sec:lean}
+
+Each module defines a closed proposition in \code{Target.lean}. Its verifier assigns the proof \code{solution} to that type and runs \code{\#print axioms}. Appendix~\ref{sec:targets} reproduces the three declarations. Table~\ref{tab:audit} reports their kernel dependencies.
+
+The budget proof reuses the first module's branching lemmas. The graph proof distinguishes disjoint pair words by testing them against a pair involving a fifth label. Its edge count uses Mathlib's graph degree sum.
+
+\begin{table}[htbp]
+\centering
+\caption{Verification inventory. Counts include comments and blank lines. The total covers definitions, sanity checks, target, proof and verifier. In the final column \(\mathcal A=\{\code{propext},\code{Classical.choice},\code{Quot.sound}\}\).}\label{tab:audit}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Module & Theorem & Proof lines & Total lines & Kernel axioms\\
+\midrule
+\code{TaperedMajoranaWeight}       & 1 & 699 & 895   & \(\mathcal A\)\\
+\code{DeepDiveExpansionFollowup2}  & 2 & 468 & 668   & \(\mathcal A\)\\
+\code{DeepDiveExpansionFollowup9}  & 3 & 947 & 1,181 & \(\mathcal A\)\\
+\midrule
+Total & & 2,114 & 2,744 &\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The standalone build started with an empty project build tree. The distribution pins Lean~4.36.0 and Mathlib revision \code{fc4f59e577fe}. Lake retrieved the pinned dependencies and unpacked their cached objects. The project build and all three verifier commands succeeded. Scanning the fifteen Lean sources found zero proof placeholders and zero custom axiom declarations. Each printed kernel dependency set was precisely \(\mathcal A\). The repository's \code{AUDIT.md} gives the declaration names, projections, source hashes and reproduction record.
+
+The Python checks give a separate way to inspect small instances. On labelled budgets, direct Pauli constraints gave 120 feasible and 201 infeasible cases in the enumerated blockwise cap multisets. For the six-label bilinear problem, enumeration of the ten decompositions of the residual symplectic space into qubit planes found 541 feasible graphs among \(2^{15}=32{,}768\). With eight labels the maximum was seven over 1,120 plane decompositions. The universal statements follow from the Lean proofs.
+
+\section{Discussion and open questions}\label{sec:discussion}
+
+The single-row and pair objectives impose different constraints on the same encoding. For the saturated budget \((0,1,1,2,2,2)\), every meeting frame has residual lengths zero and two on labels 1 and 4. Their bilinear must then have residual weight two. Yet the graph consisting of that single requested edge passes Theorem~\ref{th:graph}(a). What conditions on a labelled pair \((\ell,G)\) guarantee one frame that meets both specifications?
+
+The full two-spin objective retains the letters on the opposite spin's pivot. Ordering the blocks in the forest construction places these extra letters on the smaller block at a cost of \(2\min(u,d)\). This gives an upper bound
+\[
+ 2(u+d)+R(u)+R(d)+2\min(u,d).
+\]
+For \(u=1,d=2\), take the up rows \(\pa{XZI},\pa{YZI}\) and the down rows \(\pa{IYI},\pa{IXX},\pa{IXY},\pa{IXZ}\) in site order \(p,q,r\). They have residual cost three and full cost eleven. The bundled exact search gives the displayed bound as the minimum for every split through \(u+d=7\). Can the opposite-pivot cost be traded against spectator weight to improve that bound at larger sizes? Theorem~\ref{th:cost}(c) controls the residual term for every positive split.
+
+For a specified interaction graph, testing whether \emph{all} edges can be local is a component and degree test. Optimizing the number of localized requested edges already contains the classical triangle-factor decision problem by Theorem~\ref{th:graph}(c). For a single block, an instance on \(3\bmod6\) vertices can be padded by a disjoint triangle to give a multiple of six without changing its answer. The hardness of vertex partition into triangles comes from graph-factor theory \cite{kirkpatrick}. The checked result is the exact equivalence on labelled graphs. For electronic Hamiltonians with nonuniform coefficients, a further question is how the optimal value changes when the localized edges carry given weights.
+
+\clearpage
+\appendix
+\section{Exact Lean statements}\label{sec:targets}
+
+The declarations below retain the original binders and conjuncts. Both \code{HasMinimum} and \code{IsGreatest} include an attaining witness.
+
+\targethead{th:cost}{Residual cost}
+\begin{lstlisting}[style=target]
+def TaperedMajoranaWeightTarget : Prop :=
+  (∀ (n : ℕ) (p : Fin n),
+    HasMinimum (OneParity p) (residualWeight {p}) (forestCost n) ∧
+    ∀ v, OneParity p v →
+      totalWeight v = 2 * n + residualWeight {p} v ∧
+      (2 ≤ n → ∃ i, IsFrame (Function.update v i (zAt p)) ∧
+        totalWeight (Function.update v i (zAt p)) < totalWeight v)) ∧
+  (∀ (u d : ℕ), 0 < u → 0 < d → ∀ (p q : Fin (u + d)), p ≠ q →
+    HasMinimum (SpinParities u d p q) (residualWeight {p, q}) (forestCost u + forestCost d))
+\end{lstlisting}
+
+\targethead{th:kraft}{Labelled budgets}
+\begin{lstlisting}[style=target]
+def DeepDiveExpansionFollowup2Target : Prop :=
+  ∀ {n k : ℕ} (L : Layout n k), L.Valid → ∀ cap : Budget n,
+    (L.Feasible cap ↔ ∀ b, L.kraft cap b ≤ 2) ∧
+    (L.Feasible cap → ∃ v, L.Meets v cap ∧ L.DisjointSpectators v ∧ OneConflict v) ∧
+    (L.ParetoMinimal cap ↔ ∀ b, L.kraft cap b = 2)
+\end{lstlisting}
+
+\targethead{th:graph}{Bilinear requests}
+\begin{lstlisting}[style=target]
+def DeepDiveExpansionFollowup9Target : Prop :=
+  ∀ {n k : ℕ} (L : Layout n k), L.Valid →
+    (∀ G : InteractionGraph n,
+      CanLocalize L G ↔ PreservesBlocks L G ∧ ∀ b, BlockCriterion L G b) ∧
+    IsGreatest {c : ℕ | ∃ v : Family n, L.Pinned v ∧ edgeCount (oneSiteGraph L v) = c}
+      (∑ b, blockMaximum (L.rows b).card) ∧
+    ((∀ b, 6 ∣ (L.rows b).card) → ∀ G : InteractionGraph n, PreservesBlocks L G →
+      ((∃ v : Family n, L.Pinned v ∧ 2 * n ≤ edgeCount (G ⊓ oneSiteGraph L v)) ↔
+        HasTriangleFactor G))
+\end{lstlisting}
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt plus .5pt}
+\bibitem{bravyi}
+S. Bravyi, J. M. Gambetta, A. Mezzacapo and K. Temme.
+Tapering off qubits to simulate fermionic Hamiltonians.
+\href{https://arxiv.org/abs/1701.08213}{arXiv:1701.08213} (2017).
+
+\bibitem{jiang}
+Z. Jiang, A. Kalev, W. Mruczkiewicz and H. Neven.
+Optimal fermion-to-qubit mapping via ternary trees with applications to reduced quantum states learning.
+\href{https://doi.org/10.22331/q-2020-06-04-276}{\emph{Quantum} \textbf{4}, 276} (2020).
+
+\bibitem{sarkar}
+R. Sarkar and E. van den Berg.
+On sets of commuting and anticommuting Paulis.
+\href{https://arxiv.org/abs/1909.08123}{arXiv:1909.08123} (2019).
+
+\bibitem{miller}
+A. Miller, Z. Zimbor\'as, S. Knecht, S. Maniscalco and G. Garc\'ia-P\'erez.
+Bonsai algorithm: Grow your own fermion-to-qubit mappings.
+\href{https://doi.org/10.1103/PRXQuantum.4.030314}{\emph{PRX Quantum} \textbf{4}, 030314} (2023).
+
+\bibitem{kraft}
+L. G. Kraft.
+A device for quantizing, grouping, and coding amplitude-modulated pulses.
+\href{https://hdl.handle.net/1721.1/12390}{M.S. thesis, Massachusetts Institute of Technology} (1949).
+
+\bibitem{forests}
+C. Heuberger, D. Krenn and S. Wagner.
+Canonical trees, compact prefix-free codes, and sums of unit fractions: A probabilistic analysis.
+\href{https://doi.org/10.1137/15M1017107}{\emph{SIAM J. Discrete Math.} \textbf{29}, 1600--1653} (2015).
+
+\bibitem{litinski}
+D. Litinski and F. von Oppen.
+Quantum computing with Majorana fermion codes.
+\href{https://doi.org/10.1103/PhysRevB.97.205404}{\emph{Phys. Rev. B} \textbf{97}, 205404} (2018).
+
+\bibitem{chapman}
+A. Chapman and S. T. Flammia.
+Characterization of solvable spin models via graph invariants.
+\href{https://doi.org/10.22331/q-2020-06-04-278}{\emph{Quantum} \textbf{4}, 278} (2020).
+
+\bibitem{kirkpatrick}
+D. G. Kirkpatrick and P. Hell.
+On the complexity of general graph factor problems.
+\href{https://doi.org/10.1137/0212040}{\emph{SIAM J. Comput.} \textbf{12}, 601--609} (1983).
+\end{thebibliography}}
+\end{document}

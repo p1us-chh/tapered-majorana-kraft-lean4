@@ -1,0 +1,13 @@
+name = "tapered_majorana_kraft_lean4"
+version = "1.0.0"
+defaultTargets = ["TaperedMajoranaKraft"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "TaperedMajoranaKraft"
+srcDir = "lean"
+roots = ["TaperedMajoranaWeight.Defs", "TaperedMajoranaWeight.SanityCheck", "TaperedMajoranaWeight.Target", "TaperedMajoranaWeight.Proof", "DeepDiveExpansionFollowup2.Defs", "DeepDiveExpansionFollowup2.SanityCheck", "DeepDiveExpansionFollowup2.Target", "DeepDiveExpansionFollowup2.Proof", "DeepDiveExpansionFollowup9.Defs", "DeepDiveExpansionFollowup9.SanityCheck", "DeepDiveExpansionFollowup9.Target", "DeepDiveExpansionFollowup9.Proof"]

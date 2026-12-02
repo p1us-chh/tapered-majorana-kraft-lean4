@@ -1,0 +1,23 @@
+{
+  "title": "Exact Residual Pauli Weight, Blockwise Kraft Capacity, and Spanning Triangle Factors for Parity-Tapered Fermion-to-Qubit Mappings",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "A preprint and reproducible Lean 4.36 formalization of parity-tapered fermion-to-qubit mappings. On an n-qubit Pauli frame with prescribed single-site block parities, the paper proves an exact residual-weight minimum for one block, a strictly improving generator–parity exchange in full weight for n ≥ 2, and residual additivity for two positive spin blocks. A blockwise ternary Kraft inequality characterizes all feasible labelled integer caps, and equality characterizes the Pareto frontier. For parity-preserving bilinears, the paper gives the simultaneous one-qubit localization criterion and its sharp additive edge maximum. If each block size is divisible by six, localizing at least 2n requested pairs is equivalent to a spanning triangle factor. The artifact includes the manuscript, proof sources, Python searches, and a theorem-by-theorem verification audit.",
+  "creators": [
+    {
+      "name": "Chen, Haohe"
+    }
+  ],
+  "keywords": [
+    "fermion-to-qubit mapping",
+    "parity tapering",
+    "Majorana operators",
+    "Pauli weight",
+    "Kraft inequality",
+    "triangle factors",
+    "Lean 4",
+    "quantum chemistry"
+  ],
+  "license": "MIT",
+  "access_right": "open"
+}

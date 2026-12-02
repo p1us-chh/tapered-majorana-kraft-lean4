@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint when using these results or their formal proofs."
+type: software
+title: "Exact Residual Pauli Weight, Blockwise Kraft Capacity, and Spanning Triangle Factors for Parity-Tapered Fermion-to-Qubit Mappings"
+authors:
+  - family-names: Chen
+    given-names: Haohe
+    affiliation: Independent Researcher
+version: "1.0.0"
+license: MIT
+keywords:
+  - fermion-to-qubit mapping
+  - parity tapering
+  - Pauli weight
+  - Kraft inequality
+  - triangle factors
+  - Lean 4
+preferred-citation:
+  type: unpublished
+  title: "Exact Residual Pauli Weight, Blockwise Kraft Capacity, and Spanning Triangle Factors for Parity-Tapered Fermion-to-Qubit Mappings"
+  authors:
+    - family-names: Chen
+      given-names: Haohe
+  year: 2026
+  notes: "Preprint with accompanying Lean 4.36 formalization."
